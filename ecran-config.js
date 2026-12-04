@@ -10,9 +10,14 @@
   // Réglages LOCAUX de cet écran, jamais synchronisés vers Firestore.
   // En cas de contenu invalide, retour garanti aux valeurs validées par défaut.
   const SETTINGS_KEY = 'csv.screen.v72.display.settings';
+  const HEADER_LOGOS = Object.freeze([
+    Object.freeze({id:'mairie', name:'Ville de La Verpillière', file:'mairie.png'}),
+    Object.freeze({id:'fff', name:'Fédération française de football (FFF)', file:'fff.png'}),
+    Object.freeze({id:'district', name:'District de Lyon et du Rhône de football', file:'district.webp'})
+  ]);
   const SETTINGS_DEFAULTS = Object.freeze({
     rotationSeconds: 10, upcomingLimit: 2, categories: 'both',
-    views: ['results', 'standings', 'upcoming', 'finals'], showPartners: true, day: ''
+    views: ['results', 'standings', 'upcoming', 'finals'], showPartners: true, day: '', headerLogos: Object.freeze(HEADER_LOGOS.map(logo=>logo.id))
   });
   function validateSettings(input) {
     const source=input && typeof input==='object' && !Array.isArray(input)?input:{};
@@ -21,7 +26,10 @@
     const categories=categoryOf(source.categories)||'both';
     const allowed=SETTINGS_DEFAULTS.views;
     const views=Array.isArray(source.views)?allowed.filter(x=>source.views.includes(x)):allowed.slice();
-    return {rotationSeconds,upcomingLimit,categories,views:views.length?views:allowed.slice(),showPartners:source.showPartners!==false,day:isDay(source.day)?source.day:''};
+    const headerLogos=Array.isArray(source.headerLogos)
+      ? SETTINGS_DEFAULTS.headerLogos.filter(id=>source.headerLogos.includes(id))
+      : SETTINGS_DEFAULTS.headerLogos.slice();
+    return {headerLogos,rotationSeconds,upcomingLimit,categories,views:views.length?views:allowed.slice(),showPartners:source.showPartners!==false,day:isDay(source.day)?source.day:''};
   }
   function readSettings(){
     try{return validateSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'));}
@@ -64,6 +72,6 @@
   const demoEvents=[
     ['2027-06-05',['U10','U11']],['2027-06-06',['U8','U9']],['2027-06-12',['U12','U13']]
   ].flatMap(([date,categories])=>categories.map(category=>({id:'demo-'+date+'-'+category.toLowerCase(),date,category,published:true})));
-  window.CSV_TV_CONFIG={SETTINGS_KEY,SETTINGS_DEFAULTS,validateSettings,readSettings,
+  window.CSV_TV_CONFIG={SETTINGS_KEY,SETTINGS_DEFAULTS,HEADER_LOGOS,validateSettings,readSettings,
     readableDay,categoryOf,isDay,publishedEvents,daysFor,defaultDay,connect,demoEvents};
 })();

@@ -3503,3 +3503,41 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     background: #35101d;
   }
 }
+
+/* Le bandeau spectateur reste commun à toutes les rubriques. */
+.csv-v74-spectator-logos {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  gap:clamp(12px,1.3vw,24px);
+}
+.csv-v74-spectator-logos img {
+  display:block;
+  width:clamp(36px,4.2vw,66px);
+  height:clamp(38px,4.4vw,70px);
+  object-fit:contain;
+}
+.csv-v74-spectator-logos .csv-v74-town-logo { width:clamp(100px,11vw,180px); }
+@media (min-width:801px) and (max-width:1099px) {
+  .csv-v74-welcome-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .csv-v74-welcome-header .csv-v74-welcome-choices { grid-area:1 / 2; justify-content:flex-end; }
+  .csv-v74-spectator-logos { grid-column:1 / -1; }
+}
+@media (max-width:800px) {
+  .csv-v74-spectator-logos { padding-block:4px; justify-content:flex-start; }
+}
+
+/* Logo municipal : la coupure de 23 % tombe dans la marge entre blason
+   et lettrage. L'original reste disponible si les masques sont absents. */
+.csv-town-wordmark { position:relative;display:block;aspect-ratio:800 / 208; }
+.csv-v74-spectator-logos .csv-town-wordmark > img { display:block;width:100%;height:auto; }
+@supports ((mask-image:url("")) or (-webkit-mask-image:url(""))) and (clip-path:inset(0)) {
+  .csv-town-wordmark > img { clip-path:inset(0 77% 0 0); }
+  .csv-town-wordmark::after {
+    content:"";position:absolute;inset:0;pointer-events:none;background:#fff;
+    -webkit-mask:url("./assets/logos-tv/mairie.png") center / 100% 100% no-repeat;
+    mask:url("./assets/logos-tv/mairie.png") center / 100% 100% no-repeat;
+    clip-path:inset(0 0 0 23%);
+  }
+}

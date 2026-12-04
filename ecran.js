@@ -12,7 +12,7 @@
     { id: 'finals', label: 'Phases finales', eyebrow: 'LE TABLEAU FINAL', caption: 'Qualifications · demi-finales · finale · matchs de classement' },
     { id: 'partners', label: 'Partenaires', eyebrow: 'MERCI À NOS PARTENAIRES', caption: 'Ils soutiennent le tournoi' }
   ];
-  const {SETTINGS_KEY,validateSettings,readSettings,readableDay,categoryOf,isDay,
+  const {SETTINGS_KEY,HEADER_LOGOS,validateSettings,readSettings,readableDay,categoryOf,isDay,
     publishedEvents,daysFor,defaultDay,connect,demoEvents}=window.CSV_TV_CONFIG;
   const params=new URLSearchParams(location.search);
   const preview=readPreviewSettings(params.get('configuration'));
@@ -67,7 +67,32 @@
     STATUS.className = 'live-indicator '+mode;
     STATUS.replaceChildren(E('span','signal-dot'),document.createTextNode(message));
   }
+  function renderHeaderLogos() {
+    const group=document.getElementById('screen-header-logos');
+    const topbar=group.closest('.topbar');
+    const sync=()=>{
+      group.hidden=!group.firstElementChild;
+      topbar.classList.toggle('has-header-logos',!group.hidden);
+    };
+    const badges=HEADER_LOGOS.filter(logo=>screenSettings.headerLogos.includes(logo.id)).map(logo=>{
+      const badge=E('span','header-logo-badge');
+      const image=logoImage('./assets/logos-tv/'+logo.file,'header-logo',()=>{
+        badge.remove();
+        sync();
+      });
+      image.alt=logo.name;
+      if(logo.id==='mairie'){
+        const wordmark=E('span','csv-town-wordmark');
+        wordmark.append(image);
+        badge.append(wordmark);
+      }else badge.append(image);
+      return badge;
+    });
+    group.replaceChildren(...badges);
+    sync();
+  }
   function startHeader() {
+    renderHeaderLogos();
     CLOCK.textContent = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     if (isDemo) {
       const banner = E('div','demo-ribbon','APERÇU FICTIF · AUCUNE DONNÉE RÉELLE');
@@ -483,6 +508,7 @@
   window.addEventListener('storage',e=>{
     if(e.key!==SETTINGS_KEY||preview)return;
     screenSettings=readSettings();
+    renderHeaderLogos();
     state.nextAt=Date.now()+rotationMs();
     if(isDemo)refreshDemo();
     else if(catalogueSnapshot)useCatalogSnapshot(catalogueSnapshot,catalogueDb);

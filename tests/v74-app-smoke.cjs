@@ -158,7 +158,7 @@ async function verifyAlternation(browser, url) {
     await organizer.getByRole('button',{name:/Planning général/}).click({timeout:20000});
     const spectator = await context.newPage();
     await spectator.goto(url+'/spectateur.html?day='+day+'&tournament=u11');
-    await spectator.getByRole('button',{name:'Entrer dans le tournoi'}).click({timeout:1200}).catch(()=>{});
+    await spectator.getByRole('button',{name:'Entrer dans le tournoi'}).click({timeout:5000});
     const tv = await context.newPage();
     tv.on('console',message=>{ if (message.type()==='error') console.error('TV:',message.text()); });
     tv.on('pageerror',error=>console.error('TV:',error.stack));
@@ -219,7 +219,8 @@ function writePlanningPreview({title, instructions, filename, docs}) {
     'umd',name+'.production.min.js'),'utf8');
   const bundle = lib('react')+'\n'+lib('react-dom');
   const script = source => '<script>'+source.replace(/<\/script/gi,'<\\/script')+'</script>';
-  const css = name => '<style>'+read(name)+'</style>';
+  const townPng=fs.readFileSync(path.join(root,'assets/logos-tv/mairie.png')).toString('base64');
+  const css = name => '<style>'+read(name).replaceAll('./assets/logos-tv/mairie.png','data:image/png;base64,'+townPng)+'</style>';
   const modes = {organisateur:'organizer',spectateur:'spectator',ecran:'tv'};
   const frames = Object.fromEntries(Object.entries(modes).map(([page, mode]) => {
     let html=read(page+'.html');
@@ -232,7 +233,15 @@ function writePlanningPreview({title, instructions, filename, docs}) {
     }
     const setup=script('parent.initializeFixture(window,'+JSON.stringify(mode)+','+
       installPlanningFixture.toString()+');');
-    const app=script(mode==='tv'?read('ecran-config.js')+'\n'+read('ecran.js'):bundle+'\n'+read('app.js'));
+    let appSource=mode==='tv'?read('ecran-config.js')+'\n'+read('ecran.js'):bundle+'\n'+read('app.js');
+    if(mode==='spectator'){
+      for(const file of ['mairie.png','fff.png','district.webp']){
+        const name='assets/logos-tv/'+file;
+        const data=fs.readFileSync(path.join(root,name)).toString('base64');
+        appSource=appSource.replaceAll('./'+name,'data:image/'+(file.endsWith('webp')?'webp':'png')+';base64,'+data);
+      }
+    }
+    const app=script(appSource);
     html=html.replace('</body>',setup+app+'</body>');
     return [page, Buffer.from(html).toString('base64')];
   }));
@@ -353,6 +362,19 @@ async function main(){
     const response=await page.goto('http://127.0.0.1:'+port+'/spectateur.html',
       {waitUntil:'domcontentloaded',timeout:45000});
     assert.equal(response.status(),200);
+    const enter = page.getByRole('button',{name:'Entrer dans le tournoi',exact:true});
+    await enter.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await page.mouse.click(2,2);
+    await page.waitForTimeout(5500);
+    assert(await enter.isVisible(),'Seul le bouton doit fermer le lancement');
+    assert(await page.locator('#root').getAttribute('hidden')!==null);
+    await enter.click();
+    assert.equal(await page.locator('#root').getAttribute('hidden'),null);
+    const logos=page.locator('.csv-v74-welcome-header .csv-v74-spectator-logos img');
+    await logos.nth(2).waitFor({state:'visible'});
+    await page.waitForFunction(()=>[...document.querySelectorAll('.csv-v74-spectator-logos img')].every(i=>i.complete&&i.naturalWidth>0));
+    assert.equal(await logos.count(),3);
     let loaded=false;
     try { await page.waitForFunction(()=>{
       const x=document.body.innerText||'';
@@ -397,6 +419,7 @@ async function main(){
     const view=await forged.goto('http://127.0.0.1:'+port+'/spectateur.html?role=editor',
       {waitUntil:'domcontentloaded',timeout:45000});
     assert.equal(view.status(),200);
+    await forged.getByRole('button',{name:'Entrer dans le tournoi',exact:true}).click();
     await forged.getByRole('main',{name:'Accueil CSV Spectateur'}).waitFor({timeout:30000});
     assert.equal(await forged.getByRole('heading',{name:'Espace organisateur'}).count(),0);
     console.log('OK lien public role=editor : reste spectateur');

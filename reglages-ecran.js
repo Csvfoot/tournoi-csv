@@ -1,9 +1,19 @@
 (() => {
   'use strict';
-  const {SETTINGS_KEY,SETTINGS_DEFAULTS,validateSettings,readSettings,
+  const {SETTINGS_KEY,SETTINGS_DEFAULTS,HEADER_LOGOS,validateSettings,readSettings,
     readableDay,categoryOf,publishedEvents,daysFor,defaultDay,connect,demoEvents}=window.CSV_TV_CONFIG;
   const $=id=>document.getElementById(id);
   const checks=()=>[...document.querySelectorAll('input[name=view]')];
+  const logoChecks=HEADER_LOGOS.map(logo=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='checkbox';
+    input.name='header-logo';
+    input.value=logo.id;
+    label.append(input,' '+logo.name);
+    $('header-logo-options').append(label);
+    return input;
+  });
   const demo=document.body.dataset.screenMode==='demo';
   const screenPage=demo?'./APERCU_ECRAN_LOCAL.html':'./ecran.html';
   let catalogue=null;
@@ -14,6 +24,7 @@
     $('status').textContent=message;
   };
   const getSettings=()=>validateSettings({
+    headerLogos:logoChecks.filter(c=>c.checked).map(c=>c.value),
     day:$('day').value,categories:$('categories').value,
     rotationSeconds:$('rotation').value,upcomingLimit:$('limit').value,
     views:checks().filter(c=>c.checked).map(c=>c.value),showPartners:$('show-partners').checked
@@ -48,6 +59,7 @@
     $('limit').value=String(settings.upcomingLimit);
     $('rotation').value=String(settings.rotationSeconds);
     $('show-partners').checked=settings.showPartners;
+    logoChecks.forEach(c=>{c.checked=settings.headerLogos.includes(c.value);});
     checks().forEach(c=>{c.checked=settings.views.includes(c.value);});
     if(catalogue)refreshForm(settings);
   }

@@ -15,8 +15,8 @@ button:disabled{opacity:.55;cursor:default}.screen-link{display:inline-flex;alig
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script defer src="./ecran-config.js?v=7.4.26"></script>
-<script defer src="./reglages-ecran.js?v=7.4.26"></script>
+<script defer src="./ecran-config.js?v=7.4.27"></script>
+<script defer src="./reglages-ecran.js?v=7.4.27"></script>
 </head><body data-screen-mode="live">
 <header><div><small>CS LA VERPILLIÈRE · 1939</small><b>Tournoi CSV · Écran TV</b></div></header>
 <main>
@@ -34,6 +34,10 @@ button:disabled{opacity:.55;cursor:default}.screen-link{display:inline-flex;alig
 <label for="rotation">Temps par écran</label>
 <select id="rotation"><option value="5">5 secondes</option><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="20">20 secondes</option><option value="30">30 secondes</option></select>
 <fieldset><legend>Rubriques visibles</legend><label><input type="checkbox" name="view" value="results"> Derniers résultats</label><label><input type="checkbox" name="view" value="standings"> Classements</label><label><input type="checkbox" name="view" value="upcoming"> Prochains matchs</label><label><input type="checkbox" name="view" value="finals"> Phases finales</label><label><input type="checkbox" id="show-partners"> Partenaires</label></fieldset>
+<fieldset><legend>Logos fixes du bandeau</legend>
+<div id="header-logo-options"></div>
+<p class="caption">Ces logos restent visibles pendant le défilement, même si la diapositive Partenaires est désactivée.</p>
+</fieldset>
 <div class="actions"><button type="submit" id="save" disabled>Enregistrer</button><button type="button" class="secondary" id="reset" disabled>Réinitialiser</button></div>
 <div id="status" class="status" role="status">Chargement des journées publiées…</div>
 <p class="caption">Les réglages sont enregistrés dans ce navigateur. Un lien direct vers un tournoi conserve sa propre journée et sa catégorie.</p>
