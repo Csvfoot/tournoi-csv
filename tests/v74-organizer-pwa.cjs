@@ -132,7 +132,10 @@ async function pwa() {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name);
       return { put: async (request, response) => store.set(key(request), response),
-        match: async request => store.get(key(request)) };
+        match: async (request, options) => {
+          const wanted=key(request);
+          return options?.ignoreSearch ? [...store.entries()].find(([url])=>url.split('?')[0]===wanted.split('?')[0])?.[1] : store.get(wanted);
+        } };
     }
   };
   let offline = false;
@@ -157,12 +160,20 @@ async function pwa() {
     await pending;
   }
   assert(activated);
-  assert.deepEqual((await caches.keys()).sort(), ['other-app', 'tournoi-csv-shell-v7.4.31']);
-  const cache = await caches.open('tournoi-csv-shell-v7.4.31');
+  assert.deepEqual((await caches.keys()).sort(), ['other-app', 'tournoi-csv-shell-v7.4.32']);
+  const cache = await caches.open('tournoi-csv-shell-v7.4.32');
   for (const file of ['app.js?v=7.4.31', 'styles.css?v=7.4.31', 'spectateur.html', 'organisateur.html', 'assets/logos-tv/mairie.png', 'assets/logos-tv/fff.png', 'assets/logos-tv/district.webp'])
     assert(await cache.match(new URL(file, scope)), 'Fichier absent du cache : ' + file);
+  for(const name of ['ecran.html','reglages-ecran.html','APERCU_ECRAN_LOCAL.html','ecran.js?v=7.4.31','ecran.css?v=7.4.31'])
+    assert(await cache.match(new URL(name,scope)), 'Fichier écran absent du cache : '+name);
   offline = true;
   let response;
+  const screenRequest = new Request(scope+'ecran.html?day=2027-06-05');
+  handlers.fetch({request:{url:screenRequest.url,method:'GET',mode:'navigate'},respondWith:promise=>{response=promise;}});
+  assert.match(await (await response).text(), /<title>Tournoi · Écran géant<\/title>/);
+  stores.get('tournoi-csv-shell-v7.4.32').delete(scope+'ecran.html');
+  handlers.fetch({request:{url:screenRequest.url,method:'GET',mode:'navigate'},respondWith:promise=>{response=promise;}});
+  assert.equal((await response).type,'error','Un écran TV absent du cache ne doit jamais afficher l’accueil');
   handlers.fetch({ request: new Request(scope + 'app.js?v=7.4.31'), respondWith: promise => { response = promise; } });
   assert.match(await (await response).text(), /csvUpdateTeamLogo/);
   handlers.fetch({ request: new Request('https://firestore.googleapis.com/example'),
