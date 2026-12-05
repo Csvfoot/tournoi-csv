@@ -1,8 +1,8 @@
 // Tournoi CSV V7.4 - application shell cache. Never cache Firestore/auth API responses.
-const CACHE = 'tournoi-csv-shell-v7.4.32';
+const CACHE = 'tournoi-csv-shell-v7.4.34';
 const SCREEN_PAGES = ['ecran.html', 'reglages-ecran.html', 'APERCU_ECRAN_LOCAL.html'];
-const CORE = ['./','./index.html','./spectateur.html','./organisateur.html','./installer.html','./manifest-spectateur.webmanifest','./manifest-organisateur.webmanifest','./csv-renard-spectateur-180.png','./csv-renard-spectateur-192.png','./csv-renard-spectateur-512.png','./csv-renard-organisateur-180.png','./csv-renard-organisateur-192.png','./csv-renard-organisateur-512.png','./app.js?v=7.4.31','./styles.css?v=7.4.31','./assets/logos-tv/mairie.png','./assets/logos-tv/fff.png','./assets/logos-tv/district.webp','./renard-galop.webp','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./imprimer.html','./affiche-qr.html','./manifest.webmanifest',
-  ...SCREEN_PAGES.map(name=>'./'+name),'./ecran.css?v=7.4.31','./ecran.js?v=7.4.31','./ecran-config.js?v=7.4.27','./reglages-ecran.js?v=7.4.27'];
+const CORE = ['./','./index.html','./spectateur.html','./organisateur.html','./installer.html','./manifest-spectateur.webmanifest','./manifest-organisateur.webmanifest','./csv-renard-spectateur-180.png','./csv-renard-spectateur-192.png','./csv-renard-spectateur-512.png','./csv-renard-organisateur-180.png','./csv-renard-organisateur-192.png','./csv-renard-organisateur-512.png','./app.js?v=7.4.31','./styles.css?v=7.4.34','./assets/logos-tv/mairie.png','./assets/logos-tv/fff.png','./assets/logos-tv/district.webp','./renard-galop.webp','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./imprimer.html','./affiche-qr.html','./manifest.webmanifest',
+  ...SCREEN_PAGES.map(name=>'./'+name),'./ecran.css?v=7.4.33','./ecran.js?v=7.4.31','./ecran-config.js?v=7.4.27','./reglages-ecran.js?v=7.4.27'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js',

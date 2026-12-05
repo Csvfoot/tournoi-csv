@@ -126,14 +126,15 @@ body {
 .has-header-logos .brand{grid-area:brand}
 .has-header-logos .headline-meta{grid-area:headline}
 .has-header-logos .right-meta{grid-area:status}
-.header-logo-badge{display:grid;place-items:center;flex:none;height:clamp(34px,6.1vh,73px);width:clamp(34px,5vw,81px);padding:clamp(3px,.3vw,7px);background:transparent;overflow:hidden}
-.header-logo-badge:has(.header-logo[src$="mairie.png"]){width:clamp(76px,10.5vw,190px)}
+.header-logo-badge{display:grid;place-items:center;flex:none;height:clamp(42px,8.6vh,100px);width:clamp(42px,6.1vw,105px);padding:clamp(3px,.3vw,7px);background:transparent;overflow:hidden}
+.header-logo-badge:has(.header-logo[src$="mairie.png"]){width:clamp(88px,13vw,240px)}
 .header-logo{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 @media(max-width:850px){
   .topbar.has-header-logos{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand status" "headline logos"}
   .has-header-logos .headline-meta{text-align:left}
   .header-logos{justify-content:flex-end}
-  .header-logo-badge{height:clamp(26px,4.2vh,42px)}
+  .header-logo-badge:has(.csv-town-wordmark){width:clamp(85px,13vw,125px)}
+  .header-logo-badge{height:clamp(32px,5.2vh,51px)}
 }
 @media(max-width:390px){
   .topbar.has-header-logos{gap:7px}

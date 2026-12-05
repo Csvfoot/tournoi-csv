@@ -3504,28 +3504,51 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
   }
 }
 
-/* Le bandeau spectateur reste commun à toutes les rubriques. */
+/* Bandeau spectateur : colonne de logos sur mobile, ligne sur les formats larges. */
+.csv-v74-welcome-header {
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) auto minmax(0,1fr);
+  grid-template-areas:"brand logos choices";
+}
+.csv-v74-welcome-brand { grid-area:brand;min-width:0; }
+.csv-v74-welcome-header .csv-v74-welcome-choices { grid-area:choices;min-width:0;justify-content:flex-end; }
+.csv-v74-welcome-header .csv-v74-welcome-choices > div { min-width:0; }
+.csv-v74-welcome-header .csv-v74-welcome-choices select { max-width:100%; }
 .csv-v74-spectator-logos {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 auto;
-  gap:clamp(12px,1.3vw,24px);
+  grid-area:logos;display:flex;align-items:center;justify-content:center;
+  gap:clamp(12px,1.25vw,24px);
 }
 .csv-v74-spectator-logos img {
-  display:block;
-  width:clamp(36px,4.2vw,66px);
-  height:clamp(38px,4.4vw,70px);
-  object-fit:contain;
+  display:block;width:clamp(45px,4.7vw,74px);height:clamp(48px,4.9vw,76px);object-fit:contain;
 }
-.csv-v74-spectator-logos .csv-v74-town-logo { width:clamp(100px,11vw,180px); }
-@media (min-width:801px) and (max-width:1099px) {
-  .csv-v74-welcome-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-  .csv-v74-welcome-header .csv-v74-welcome-choices { grid-area:1 / 2; justify-content:flex-end; }
-  .csv-v74-spectator-logos { grid-column:1 / -1; }
+.csv-v74-spectator-logos .csv-v74-town-logo { width:clamp(115px,12vw,190px); }
+@media (min-width:601px) and (max-width:1099px) {
+  .csv-v74-welcome-header {
+    grid-template-columns:minmax(0,1fr) max-content;
+    grid-template-areas:"brand logos" "choices choices";align-items:center;
+  }
+  .csv-v74-spectator-logos { justify-self:end; }
+  .csv-v74-welcome-header .csv-v74-welcome-choices {
+    justify-content:space-between;border-top:1px solid #ffcc5330;padding-top:12px;
+  }
 }
-@media (max-width:800px) {
-  .csv-v74-spectator-logos { padding-block:4px; justify-content:flex-start; }
+@media (max-width:600px) {
+  .csv-v74-welcome-header {
+    grid-template-columns:minmax(0,1fr) clamp(58px,19vw,84px);
+    grid-template-areas:"brand brand" "choices logos";align-items:center;
+    column-gap:clamp(9px,3vw,16px);
+  }
+  .csv-v74-welcome-header .csv-v74-welcome-choices { justify-content:flex-start;align-items:flex-start; }
+  .csv-v74-welcome-header .csv-v74-welcome-choices > div:first-child { gap:8px; }
+  .csv-v74-welcome-header .csv-v74-welcome-choices select { width:100%; }
+  .csv-v74-spectator-logos { display:grid;justify-items:center;justify-content:end;gap:4px; }
+  .csv-v74-spectator-logos img { width:clamp(37px,10.6vw,49px);height:clamp(36px,10vw,46px); }
+  .csv-v74-spectator-logos .csv-v74-town-logo { grid-row:3; }
+  .csv-v74-spectator-logos > img:nth-child(2) { grid-row:1; }
+  .csv-v74-spectator-logos > img:nth-child(3) { grid-row:2; }
+}
+@media (max-width:360px) {
+  .csv-v74-welcome-header .csv-v74-welcome-choices select { font-size:14px;padding-inline:6px; }
 }
 
 /* Logo municipal : la coupure de 23 % tombe dans la marge entre blason
@@ -3540,4 +3563,24 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     mask:url("./assets/logos-tv/mairie.png") center / 100% 100% no-repeat;
     clip-path:inset(0 0 0 23%);
   }
+}
+
+/* Sur téléphone, cadrer seulement le blason municipal, sans modifier le PNG. */
+@media (max-width:600px) {
+  .csv-v74-spectator-logos .csv-v74-town-logo {
+    width:clamp(37px,10.6vw,49px);
+    height:clamp(36px,10vw,46px);
+    aspect-ratio:auto;
+    overflow:hidden;
+  }
+  .csv-v74-spectator-logos .csv-town-wordmark > img {
+    position:absolute;
+    inset-block-start:0;
+    inset-inline-start:50%;
+    transform:translateX(-10%);
+    width:auto;
+    max-width:none;
+    height:100%;
+  }
+  .csv-v74-spectator-logos .csv-town-wordmark::after { display:none; }
 }
